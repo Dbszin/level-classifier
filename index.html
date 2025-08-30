@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classificador de Nível de Herói</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .result {
+            background: #e8f5e8;
+            border: 2px solid #28a745;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result h3 {
+            color: #155724;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .result p {
+            color: #155724;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .levels-table {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .levels-table h3 {
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .level-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .level-item .xp-range {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .level-item .level-name {
+            font-size: 1.1em;
+            color: #495057;
+        }
+
+        .demo-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .demo-section h3 {
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .demo-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            background: #5a6268;
+        }
+
+        .console-output {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .level-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦸‍♂️ Classificador de Nível de Herói</h1>
+            <p>Sistema de classificação baseado em experiência (XP)</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h3 style="margin-bottom: 20px; color: #495057;">Classificar Seu Herói</h3>
+                
+                <div class="input-group">
+                    <label for="heroName">Nome do Herói:</label>
+                    <input type="text" id="heroName" placeholder="Digite o nome do herói" value="Seu Herói">
+                </div>
+                
+                <div class="input-group">
+                    <label for="heroXP">Experiência (XP):</label>
+                    <input type="number" id="heroXP" placeholder="Digite a quantidade de XP" value="7500">
+                </div>
+                
+                <button class="btn" onclick="classificarHeroi()">Classificar Herói</button>
+            </div>
+
+            <div class="result" id="result">
+                <h3>Resultado da Classificação</h3>
+                <p id="resultText"></p>
+            </div>
+
+            <div class="levels-table">
+                <h3>🏆 Sistema de Classificação</h3>
+                <div class="level-grid">
+                    <div class="level-item">
+                        <div class="xp-range">&lt; 1.000</div>
+                        <div class="level-name">Ferro</div>
+                    </div>
+                    <div class="level-item">
+                        <div class="xp-range">1.001 - 2.000</div>
+                        <div class="level-name">Bronze</div>
+                    </div>
+                    <div class="level-item">
+                        <div class="xp-range">2.001 - 5.000</div>
+                        <div class="level-name">Prata</div>
+                    </div>
+                    <div class="level-item">
+                        <div class="xp-range">5.001 - 7.000</div>
+                        <div class="level-name">Ouro</div>
+                    </div>
+                    <div class="level-item">
+                        <div class="xp-range">7.001 - 8.000</div>
+                        <div class="level-name">Platina</div>
+                    </div>
+                    <div class="level-item">
+                        <div class="xp-range">8.001 - 9.000</div>
+                        <div class="level-name">Ascendente</div>
+                    </div>
+                    <div class="level-item">
+                        <div class="xp-range">9.001 - 10.000</div>
+                        <div class="level-name">Imortal</div>
+                    </div>
+                    <div class="level-item">
+                        <div class="xp-range">≥ 10.001</div>
+                        <div class="level-name">Radiante</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h3>🧪 Demonstrações</h3>
+                <button class="demo-btn" onclick="testarMultiplosHerois()">Testar Múltiplos Heróis</button>
+                <button class="demo-btn" onclick="demonstrarOperadores()">Demonstrar Operadores</button>
+                <button class="demo-btn" onclick="limparConsole()">Limpar Console</button>
+                
+                <div class="console-output" id="consoleOutput">
+                    === Classificador de Nível de Herói ===
+                    Digite o nome e XP do seu herói e clique em "Classificar Herói"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função principal para classificar o nível do herói
+        function classificarNivelHeroi(nome, xp) {
+            let nivel = "";
+            
+            // Estrutura de decisão para determinar o nível baseado no XP
+            if (xp < 1000) {
+                nivel = "Ferro";
+            } else if (xp >= 1001 && xp <= 2000) {
+                nivel = "Bronze";
+            } else if (xp >= 2001 && xp <= 5000) {
+                nivel = "Prata";
+            } else if (xp >= 5001 && xp <= 7000) {
+                nivel = "Ouro";
+            } else if (xp >= 7001 && xp <= 8000) {
+                nivel = "Platina";
+            } else if (xp >= 8001 && xp <= 9000) {
+                nivel = "Ascendente";
+            } else if (xp >= 9001 && xp <= 10000) {
+                nivel = "Imortal";
+            } else if (xp >= 10001) {
+                nivel = "Radiante";
+            }
+            
+            return nivel;
+        }
+
+        // Função para exibir a mensagem formatada
+        function exibirNivelHeroi(nome, xp) {
+            const nivel = classificarNivelHeroi(nome, xp);
+            const mensagem = `O Herói de nome ${nome} está no nível de ${nivel}`;
+            console.log(mensagem);
+            return mensagem;
+        }
+
+        // Função para classificar o herói do usuário
+        function classificarHeroi() {
+            const nome = document.getElementById('heroName').value.trim();
+            const xp = parseInt(document.getElementById('heroXP').value);
+            
+            if (!nome) {
+                alert('Por favor, digite o nome do herói!');
+                return;
+            }
+            
+            if (isNaN(xp) || xp < 0) {
+                alert('Por favor, digite um XP válido (número positivo)!');
+                return;
+            }
+            
+            const mensagem = exibirNivelHeroi(nome, xp);
+            
+            // Exibir resultado na tela
+            document.getElementById('resultText').textContent = mensagem;
+            document.getElementById('result').classList.add('show');
+            
+            // Adicionar ao console
+            adicionarAoConsole(`\n=== Classificação Individual ===`);
+            adicionarAoConsole(mensagem);
+        }
+
+        // Função para testar múltiplos heróis usando laços de repetição
+        function testarMultiplosHerois() {
+            const herois = [
+                { nome: "Aragorn", xp: 500 },
+                { nome: "Gandalf", xp: 1500 },
+                { nome: "Legolas", xp: 3000 },
+                { nome: "Gimli", xp: 6000 },
+                { nome: "Frodo", xp: 7500 },
+                { nome: "Sam", xp: 8500 },
+                { nome: "Merry", xp: 9500 },
+                { nome: "Pippin", xp: 12000 }
+            ];
+            
+            adicionarAoConsole(`\n=== Testando Múltiplos Heróis ===`);
+            
+            // Laço de repetição para testar todos os heróis
+            for (let i = 0; i < herois.length; i++) {
+                const heroi = herois[i];
+                const mensagem = exibirNivelHeroi(heroi.nome, heroi.xp);
+                adicionarAoConsole(mensagem);
+            }
+        }
+
+        // Função para demonstrar operadores
+        function demonstrarOperadores() {
+            adicionarAoConsole(`\n=== Demonstração de Operadores ===`);
+            
+            let xpBase = 1000;
+            let bonus = 500;
+            let multiplicador = 2;
+            
+            adicionarAoConsole(`XP Base: ${xpBase}`);
+            adicionarAoConsole(`Bonus: ${bonus}`);
+            adicionarAoConsole(`Multiplicador: ${multiplicador}`);
+            
+            // Operadores aritméticos
+            let xpTotal = xpBase + bonus;
+            adicionarAoConsole(`XP Total (adição): ${xpTotal}`);
+            
+            let xpMultiplicado = xpTotal * multiplicador;
+            adicionarAoConsole(`XP Multiplicado: ${xpMultiplicado}`);
+            
+            // Operadores de comparação
+            adicionarAoConsole(`XP Total > 2000? ${xpTotal > 2000}`);
+            adicionarAoConsole(`XP Total <= 2000? ${xpTotal <= 2000}`);
+            
+            // Operadores lógicos
+            let ehHeroiExperiente = xpTotal > 2000 && xpTotal < 10000;
+            adicionarAoConsole(`É herói experiente? ${ehHeroiExperiente}`);
+        }
+
+        // Função para adicionar texto ao console
+        function adicionarAoConsole(texto) {
+            const consoleOutput = document.getElementById('consoleOutput');
+            consoleOutput.textContent += texto;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        // Função para limpar o console
+        function limparConsole() {
+            document.getElementById('consoleOutput').textContent = '=== Console Limpo ===\n';
+        }
+
+        // Função para executar o programa completo
+        function executarProgramaCompleto() {
+            limparConsole();
+            adicionarAoConsole('=== Programa Completo Executado ===\n');
+            
+            // Teste básico
+            adicionarAoConsole('=== Classificação Individual ===');
+            const mensagem = exibirNivelHeroi("Seu Herói", 7500);
+            adicionarAoConsole(mensagem);
+            
+            // Teste com múltiplos heróis
+            testarMultiplosHerois();
+            
+            // Demonstração de operadores
+            demonstrarOperadores();
+            
+            adicionarAoConsole('\n=== Programa Finalizado ===');
+        }
+
+        // Executar programa completo ao carregar a página
+        window.onload = function() {
+            executarProgramaCompleto();
+        };
+    </script>
+</body>
+</html>
